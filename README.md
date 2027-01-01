@@ -54,6 +54,25 @@ Documented integrations follow the [stable API and compatibility policy](docs/wi
 
 ## Screenshots
 
+### Comment reactions in 1.7.0
+
+In this example, the blue thumb marks your like. The heart beside it shows
+that the page owner also liked the question. Only likes have a public count.
+
+![A question with three likes and a reply with one. Both have a dislike button and a heart.](https://raw.githubusercontent.com/hardcodd/Commentail/main/docs/assets/screenshots/1.7.0/en/reactions.png)
+
+To keep likes and hearts but hide the dislike button, clear **Allow dislikes**
+in **Comments → Site settings → Reactions** and save.
+
+![Wagtail site settings with reactions and highlighted likes enabled and Allow dislikes unchecked.](https://raw.githubusercontent.com/hardcodd/Commentail/main/docs/assets/screenshots/1.7.0/en/reaction-settings.png)
+
+**On mobile**, the same thread now has no dislike buttons. Tap the heart
+on the reply to see that a site administrator liked it.
+
+<img src="https://raw.githubusercontent.com/hardcodd/Commentail/main/docs/assets/screenshots/1.7.0/en/reactions-mobile.png" width="390" alt="The thread in dark mode without dislike buttons. The tooltip on the reply reads “Liked by an administrator”.">
+
+### Discussion, moderation and editing in 1.5.0
+
 Captured from the installed **1.5.0 candidate wheel** in an isolated Wagtail
 7.4.3 / Django 5.2.18 demo. Names and conversations are synthetic; mail stays local.
 The public page uses a custom host theme, without widget or admin template overrides.
