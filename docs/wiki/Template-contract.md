@@ -21,6 +21,9 @@ Translated values may be strings or Django lazy strings; exact wording is not AP
 (`all/guests/none/rules`), `access` (`all/registered/guests/none`), `max_length`
 (integer), `clickable_links`, `notify_publication` and `notify_rejection` (booleans).
 `highlight_staff` (boolean, from 1.1.0) controls Site-wide staff decorations.
+Version 1.7.0 adds `reactions_enabled`, `dislikes_enabled` and
+`highlight_approval` (Site booleans). Use the card summary to determine which
+controls this viewer may use.
 These fields are public; the internal Python class is not.
 
 Only when `hidden=False`, the following fields are available:
@@ -78,6 +81,27 @@ A pending revision stays private; public output retains approved text.
 (strings), and `modified`/`parent` (string or None). Dates are ISO 8601. Private
 cards and hidden/deleted placeholders have no schema. Do not apply `safe` to raw
 user text or assemble internal schema classes yourself.
+
+## Comment reactions
+
+From 1.7.0, published cards in `rows` and expanded replies
+have an optional `reactions` summary. Existing overrides can include the
+following inside the card footer, outside any other form and before Reply.
+
+```django
+{% if comment.reactions %}
+  {% include "commentail/reactions.html" with reactions=comment.reactions %}
+{% endif %}
+```
+
+The summary contains the public `likes` count, viewer-specific `liked` and
+`disliked` flags, `show_dislike`, a translated `approval` label or empty string,
+and `url` for eligible voters only. An empty URL means display only. Never
+cache another visitor's selection. To customize controls, preserve the native
+POST form, CSRF field, button names and values, `aria-pressed`, the
+`data-reaction` attributes and the localized error region. The enhanced
+submission replaces only `form.commentail-reactions`. Native submission
+redirects to the comment on the host page.
 
 ## Forms and action pages
 

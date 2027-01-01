@@ -41,6 +41,41 @@ function harness(fetchImpl, next = null) {
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
+test("Reply waits for both pending votes and proceeds after their rejection", async () => {
+  const methods = [];
+  const releases = [];
+  const h = harness((url, options) => {
+    methods.push(options.method);
+    if (options.method === "GET") return { status: 500 };
+    return new Promise((resolve) => releases.push(resolve));
+  });
+  const vote = (id) => {
+    const form = {
+      action: `https://local.invalid/comments/${id}/react/`, dataset: { failed: "Retry" },
+      matches: (selector) => selector === "form.commentail-reactions",
+      closest: () => h.block, querySelector: () => ({}),
+      getAttribute(key) { return this[key]; },
+      setAttribute(key, value) { this[key] = value; },
+      removeAttribute(key) { delete this[key]; },
+    };
+    const submitter = { name: "vote", value: "like", dataset: { reaction: "like" } };
+    h.listeners.submit({ target: form, submitter, preventDefault() {} });
+  };
+  vote(3);
+  vote(4);
+  const link = { href: "https://local.invalid/?reply_to=3", dataset: { commentailReply: "3" }, closest: () => h.block };
+  h.listeners.click({ button: 0, target: { closest: () => link }, preventDefault() {} });
+  vote(5); // No new vote can race the requested widget replacement.
+
+  releases[1]({ status: 429 });
+  await settle();
+  const pending = methods.slice();
+  releases[0]({ status: 403 });
+  await settle();
+  assert.deepEqual(pending, ["POST", "POST"]);
+  assert.deepEqual(methods, ["POST", "POST", "GET"]);
+});
+
 test("network failure keeps draft/key, restores controls and never replays POST", async () => {
   let calls = 0;
   const h = harness(async () => { calls++; throw new Error("Disconnected"); });

@@ -67,7 +67,7 @@ def client_ip(request: HttpRequest, site: Site) -> str:
 @transaction.atomic
 def consume(
     site: Site,
-    kind: Literal["comment", "resend", "captcha", "form"],
+    kind: Literal["comment", "resend", "captcha", "form", "reaction"],
     author: str,
     ip: str,
 ) -> None:
@@ -77,7 +77,7 @@ def consume(
     making quotas shared across pages and serializing decisions on SQLite too.
     Prune old entries through the background cleanup command, not per request.
     """
-    if kind not in {"comment", "resend", "captcha", "form"}:
+    if kind not in {"comment", "resend", "captcha", "form", "reaction"}:
         raise DomainError("Unknown rate limit")
     if not Site.objects.filter(pk=site.pk).update(port=F("port")):
         raise DomainError("Site does not exist")
@@ -102,6 +102,7 @@ def consume(
             "resend": "RESEND_IP_LIMIT_PER_HOUR",
             "captcha": "CAPTCHA_IP_LIMIT_PER_HOUR",
             "form": "FORM_IP_LIMIT_PER_HOUR",
+            "reaction": "REACTION_IP_LIMIT_PER_HOUR",
         }[kind]
     ]
     if count(ip_kind, ip, 3600) >= ip_limit:
@@ -118,11 +119,18 @@ def consume(
                 )
             raise DomainError("Captcha limit exceeded")
     else:
-        prefix = "AUTHOR" if kind == "comment" else "RESEND"
-        if (
-            count(author_kind, author, options[prefix + "_MIN_INTERVAL"])
-            or count(author_kind, author, 3600) >= options[prefix + "_LIMIT_PER_HOUR"]
-        ):
+        if kind == "reaction":
+            exceeded = (
+                count(author_kind, author, 60) >= options["REACTION_LIMIT_PER_MINUTE"]
+            )
+        else:
+            prefix = "AUTHOR" if kind == "comment" else "RESEND"
+            exceeded = (
+                count(author_kind, author, options[prefix + "_MIN_INTERVAL"]) > 0
+                or count(author_kind, author, 3600)
+                >= options[prefix + "_LIMIT_PER_HOUR"]
+            )
+        if exceeded:
             raise DomainError("Author limit exceeded")
         RateEvent.objects.create(
             site=site,

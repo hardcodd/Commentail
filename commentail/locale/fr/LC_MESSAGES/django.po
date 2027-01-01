@@ -1142,3 +1142,48 @@ msgstr "Cette mise en forme est désactivée ou dépasse les limites de l’édi
 #: commentail/services.py
 msgid "You cannot reply to your own comment."
 msgstr "Vous ne pouvez pas répondre à votre propre commentaire."
+
+msgid "Reactions"
+msgstr "Réactions"
+
+msgid "Enable reactions"
+msgstr "Activer les réactions"
+
+msgid "Allow dislikes"
+msgstr "Autoriser les mentions « Je n’aime pas »"
+
+msgid "Highlight author and administrator likes"
+msgstr "Mettre en avant les mentions « J’aime » de l’auteur et de l’administrateur"
+
+msgid "Signed-in readers can rate other people’s comments. Turning reactions off hides existing votes."
+msgstr "Les lecteurs connectés peuvent évaluer les commentaires des autres. La désactivation des réactions masque les votes existants."
+
+msgid "Show a dislike button without a public count when reactions are enabled."
+msgstr "Afficher le bouton « Je n’aime pas » sans compteur public lorsque les réactions sont activées."
+
+msgid "Show a heart when the page owner or a site administrator likes a comment."
+msgstr "Afficher un cœur si le propriétaire de la page ou un administrateur du site aime un commentaire."
+
+msgid "Liked by the author"
+msgstr "L’auteur aime ce commentaire"
+
+msgid "Liked by an administrator"
+msgstr "Un administrateur aime ce commentaire"
+
+msgid "Like"
+msgstr "J’aime"
+
+msgid "Likes"
+msgstr "Mentions J’aime"
+
+msgid "Dislike"
+msgstr "Je n’aime pas"
+
+msgid "Could not update your reaction. Please try again."
+msgstr "Impossible de mettre à jour votre réaction. Veuillez réessayer."
+
+msgid "Too many reactions. Please try again later."
+msgstr "Trop de réactions. Veuillez réessayer plus tard."
+
+msgid "Invalid reaction."
+msgstr "Réaction non valide."

@@ -1142,3 +1142,48 @@ msgstr "Это оформление отключено или превышает
 #: commentail/services.py
 msgid "You cannot reply to your own comment."
 msgstr "Нельзя отвечать на свой комментарий."
+
+msgid "Reactions"
+msgstr "Реакции"
+
+msgid "Enable reactions"
+msgstr "Включить реакции"
+
+msgid "Allow dislikes"
+msgstr "Разрешить дизлайки"
+
+msgid "Highlight author and administrator likes"
+msgstr "Выделять лайки автора и администратора"
+
+msgid "Signed-in readers can rate other people’s comments. Turning reactions off hides existing votes."
+msgstr "Вошедшие пользователи могут оценивать чужие комментарии. При отключении реакций голоса сохраняются, но не показываются."
+
+msgid "Show a dislike button without a public count when reactions are enabled."
+msgstr "Если реакции включены, показывать кнопку «Не нравится» без счётчика."
+
+msgid "Show a heart when the page owner or a site administrator likes a comment."
+msgstr "Показывать сердечко, если комментарий понравился владельцу страницы или администратору сайта."
+
+msgid "Liked by the author"
+msgstr "Понравилось автору"
+
+msgid "Liked by an administrator"
+msgstr "Понравилось администратору"
+
+msgid "Like"
+msgstr "Нравится"
+
+msgid "Likes"
+msgstr "Лайки"
+
+msgid "Dislike"
+msgstr "Не нравится"
+
+msgid "Could not update your reaction. Please try again."
+msgstr "Не удалось обновить реакцию. Попробуйте ещё раз."
+
+msgid "Too many reactions. Please try again later."
+msgstr "Слишком много реакций. Попробуйте позже."
+
+msgid "Invalid reaction."
+msgstr "Недопустимая реакция."

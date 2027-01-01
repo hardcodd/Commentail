@@ -3,6 +3,19 @@
 Each release records changes relative to the previous version. Upgrade notes
 describe changes that an existing installation needs to review.
 
+## [1.7.0] — 2027-01-01 · Comment reactions and Wagtail 8.1
+
+- Add optional [reactions](Configuration.md#comment-reactions) to published comments
+  and replies. Each Site can allow dislikes without public totals and highlight
+  likes from the page owner or an administrator.
+- Apply migration `0021`, refresh static assets and check custom comment cards.
+  Reactions start disabled.
+- Support Wagtail 8.1.1 and later patches within 8.1 with Django 5.2, 6.0 or
+  6.1. Existing Wagtail 7.4 and 8.0 combinations remain supported.
+
+See [release and upgrade notes](Release-1.7.0.md)
+([на русском](Release-1.7.0-ru.md)).
+
 ## [1.6.0] — 2026-11-18 · Editor theme adaptation
 
 - Follow each editor container's light/dark background and live theme switches,

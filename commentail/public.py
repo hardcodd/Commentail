@@ -1,12 +1,13 @@
 """Public HTTP authorization, submissions, editing and browser draft recovery."""
 
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import F
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.utils.translation import gettext as _
-from django.views.decorators.csrf import requires_csrf_token
+from django.views.decorators.csrf import csrf_protect, requires_csrf_token
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 from wagtail.models import Page, Site
@@ -27,6 +28,7 @@ from .objects import (
 )
 from .outbox import resend_confirmation
 from .presentation import render_text
+from .reactions import VOTES, ReactionLimitExceeded, record_vote
 from .reading import _next, _url, _window
 from .services import DomainError, revise
 from .validation import valid_identifier
@@ -209,6 +211,55 @@ def submit_view(
         request.session["commentail_mail_notice"] = discussion.pk
     clear_drafts(request, discussion)
     return redirect(comment_url(discussion, comment.pk, navigation=request.GET))
+
+
+@transaction.non_atomic_requests
+@require_POST
+@csrf_protect
+def reaction_view(request: HttpRequest, identifier: int) -> HttpResponse:
+    """Recheck host access and return just the controls, or navigate to the card."""
+    request.META["COMMENTAIL_PRIVATE"] = True
+    if not request.user.is_authenticated or not request.user.is_active:
+        raise PermissionDenied
+    if not valid_identifier(str(identifier)):
+        raise Http404
+    target = get_object_or_404(
+        Discussion, comments__pk=identifier, site=Site.find_for_request(request)
+    )
+    discussion = (
+        get_discussion(request, page_id=target.page_id)
+        if target.page_id
+        else get_discussion(request, discussion_id=target.pk)
+    )
+    votes = request.POST.getlist("vote")
+    if len(votes) != 1 or votes[0] not in VOTES:
+        return HttpResponse(_("Invalid reaction."), status=400)
+    try:
+        summary = record_vote(
+            discussion,
+            identifier,
+            request.user,
+            votes[0],
+            client_ip(request, discussion.site),
+        )
+    except ReactionLimitExceeded:
+        from .views import _action_error
+
+        return _action_error(
+            request, _("Too many reactions. Please try again later."), 429
+        )
+    except DomainError as exc:
+        raise Http404 from exc
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        response = TemplateResponse(
+            request, "commentail/reactions.html", {"reactions": summary}
+        )
+    else:
+        response = redirect(comment_url(discussion, identifier))
+        response.status_code = 303
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 def _edit_target(request: HttpRequest, identifier: int) -> Comment:

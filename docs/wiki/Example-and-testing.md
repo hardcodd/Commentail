@@ -21,10 +21,11 @@ Do not run bootstrap against a production database.
 
 ## Automated checks
 
-The GitHub Actions workflow defines 30 contract jobs: Wagtail 7.4.3+ with
-Django 5.2/6.0 and Wagtail 8.0.1+ within 8.0 with Django 5.2/6.0/6.1, each on Python 3.12,
-3.13 and 3.14 with file SQLite and PostgreSQL 16, plus
-JavaScript, lint, migrations, translations and the source/wheel distributions.
+The development workflow defines 48 contract jobs. It selects Wagtail 7.4.3+
+within 7.4 with Django 5.2/6.0, plus Wagtail 8.0.1+ within 8.0 and 8.1.1+
+within 8.1 with Django 5.2/6.0/6.1. Each pair runs on Python 3.12, 3.13 and
+3.14 with file SQLite and PostgreSQL 16. Additional checks cover JavaScript,
+lint, migrations, translations and the source/wheel distributions.
 `requirements-test.txt` pins the acceptance environment; it is not a host-site
 production lockfile. From the source root, install the package and test pins:
 
@@ -37,7 +38,7 @@ python -m pip check
 Django or Wagtail. To test another supported pair, use a fresh environment, for example:
 
 ```sh
-python -m pip install -r requirements-test-common.txt 'Wagtail~=8.0.1' 'Django~=6.1.0' .
+python -m pip install -r requirements-test-common.txt 'Wagtail~=8.1.1' 'Django~=6.1.0' .
 python -m pip check
 ```
 
@@ -87,6 +88,7 @@ modules separate authorization, selection, presentation and delivery:
 | Submission checks, quotas and author proof | `admission.py`, `antispam.py`, `content_checks.py`, `limits.py`, `author_access.py`, `security.py`, `captcha_providers.py` |
 | Atomic lifecycle transitions | `services.py` |
 | Widget context, escaped cards and reading windows | `widget.py`, `presentation.py`, `reading.py` |
+| Vote changes and public reaction summaries | `reactions.py` |
 | Recent accessible comments | `recent.py` |
 | Moderation filters and settings/rule forms | `admin_queries.py`, `admin_settings.py` |
 | Transactional mail queue and recipient access | `outbox.py`, `mail_access.py` |
@@ -102,7 +104,7 @@ Python formatting can be checked with `ruff format --check commentail tests
 example tools --exclude '**/migrations/**'`. Historical migrations are preserved;
 `ruff check commentail tests example tools` still includes them.
 
-## Current development verification
+## Historical verification of 1.3.0
 
 The 1.3.0 runtime passed all 30 local combinations on 22 October 2026,
 using Wagtail 7.4.3/8.0.1 and Django 5.2.18/6.0.9/6.1.2 on Python 3.12–3.14.
@@ -155,7 +157,7 @@ benchmark and its migration/traffic checks. Functional matrix success alone does
 not establish the capacity of a deployed site.
 
 The suite covers server contracts and JavaScript behavior. The workflow covers
-the 30 combinations above, quality and distributions. Local matrix results are
+the 48 combinations above, quality and distributions. Local matrix results are
 separate from hosted CI status; inspect the workflow run for the revision in use.
 See [GitHub Actions](https://github.com/hardcodd/Commentail/actions/workflows/tests.yml).
 Installed Safari, Chrome, Yandex and Firefox were exercised with/without JS, including

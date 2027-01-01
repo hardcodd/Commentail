@@ -46,6 +46,9 @@ class Access(models.TextChoices):
 class SiteCommentSettings(BaseSiteSetting):
     email_enabled = models.BooleanField(default=True)
     highlight_staff = models.BooleanField(default=True)
+    reactions_enabled = models.BooleanField(default=False)
+    dislikes_enabled = models.BooleanField(default=True)
+    highlight_approval = models.BooleanField(default=False)
     mode = models.CharField(max_length=16, choices=Mode.choices, default=Mode.OPEN)
     moderation = models.CharField(
         max_length=16, choices=Policy.choices, default=Policy.ALL
@@ -222,6 +225,23 @@ class Comment(models.Model):
             username = self.user.get_username()
             return name or (username if "@" not in username else str(_("User")))
         return self.guest_name
+
+
+class CommentReaction(models.Model):
+    """One current vote per account and comment. Removing a vote deletes the row."""
+
+    comment = models.ForeignKey(
+        Comment, related_name="reactions", on_delete=models.CASCADE, db_index=False
+    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    liked = models.BooleanField()
+
+    class Meta:
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["comment", "user"], name="commentail_one_reaction"
+            )
+        ]
 
 
 class CommentRevision(models.Model):

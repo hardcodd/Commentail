@@ -57,6 +57,35 @@ class SQLiteConcurrencyTests(TransactionTestCase):
         comment = submit(self.discussion.pk, text="Original", user=self.author)
         return moderate(comment.pk, "approve", actor=self.admin)
 
+    def test_simultaneous_reactions_keep_one_vote_and_respect_erasure(self):
+        from django.http import Http404
+
+        from commentail.models import SiteCommentSettings
+        from commentail.reactions import record_vote
+        from commentail.services import remove
+
+        SiteCommentSettings.objects.create(site=self.site, reactions_enabled=True)
+        comment = self.published()
+
+        def like():
+            return record_vote(
+                self.discussion, comment.pk, self.admin, "like", "127.0.0.1"
+            )
+
+        results = self.race(like, like)
+        self.assertTrue(all(result.liked for result in results))
+        self.assertEqual(comment.reactions.count(), 1)
+
+        def during_removal():
+            try:
+                like()
+            except Http404:
+                # Deletion won the discussion lock.
+                pass
+
+        self.race(during_removal, lambda: remove(comment.pk, actor=self.admin))
+        self.assertFalse(comment.reactions.exists())
+
     def test_reply_and_revision_cannot_lose_lock(self):
         comment = self.published()
         reader = get_user_model().objects.create_user("replying-reader")

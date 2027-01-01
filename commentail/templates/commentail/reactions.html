@@ -1,0 +1,38 @@
+{% load i18n %}
+{% if reactions.url %}
+<form class="commentail-reactions" action="{{ reactions.url }}" method="post"
+      data-failed="{% trans 'Could not update your reaction. Please try again.' %}"
+      data-limited="{% trans 'Too many reactions. Please try again later.' %}">
+  {% csrf_token %}
+  <button type="submit" name="vote" data-reaction="like" value="{% if reactions.liked %}remove_{% endif %}like"
+          aria-pressed="{{ reactions.liked|yesno:'true,false' }}" title="{% trans 'Like' %}">
+{% else %}
+<div class="commentail-reactions">
+  <span class="commentail-total">
+{% endif %}
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M7 10v11H3V10zm0 0 5-7c.8-1 3-.1 3 2l-1 4h5a2 2 0 0 1 2 2.5l-2 8A2 2 0 0 1 17 21H7"/></svg>
+    <span class="commentail-reaction-label">{% if reactions.url %}{% trans "Like" %}{% else %}{% trans "Likes" %}{% endif %}</span>
+    <span class="commentail-likes">{{ reactions.likes }}</span>
+{% if reactions.url %}
+  </button>
+  {% if reactions.show_dislike %}
+    <button type="submit" name="vote" data-reaction="dislike" value="{% if reactions.disliked %}remove_{% endif %}dislike"
+            aria-pressed="{{ reactions.disliked|yesno:'true,false' }}" title="{% trans 'Dislike' %}" aria-label="{% trans 'Dislike' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path transform="rotate(180 12 12)" d="M7 10v11H3V10zm0 0 5-7c.8-1 3-.1 3 2l-1 4h5a2 2 0 0 1 2 2.5l-2 8A2 2 0 0 1 17 21H7"/></svg>
+    </button>
+  {% endif %}
+{% else %}
+  </span>
+{% endif %}
+{% if reactions.approval %}
+  <details class="commentail-heart">
+    <summary aria-label="{{ reactions.approval }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>
+    </summary>
+    <span aria-hidden="true">{{ reactions.approval }}</span>
+  </details>
+{% endif %}
+{% if reactions.url %}
+  <span class="commentail-reaction-error" role="alert" hidden></span>
+</form>
+{% else %}</div>{% endif %}

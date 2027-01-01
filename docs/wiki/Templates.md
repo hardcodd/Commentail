@@ -15,6 +15,7 @@ loaders. Copy from the installed version, make focused edits and recheck on upgr
 | --- | --- |
 | block.html | Wrapper, private/public status, root list |
 | comment.html | Message, author, avatar, actions |
+| reactions.html | [Optional voting controls](Template-contract.md#comment-reactions) and count (1.7.0) |
 | replies.html | Expansion and reply list |
 | form.html | Main/reply composer |
 | edit-form.html | Inline editor |

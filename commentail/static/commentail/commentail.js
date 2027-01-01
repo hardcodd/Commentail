@@ -108,6 +108,8 @@
   };
 
   const announcements = new WeakMap();
+  /** @type {WeakMap<HTMLElement, Set<Promise<void>>>} */
+  const pendingReactions = new WeakMap();
   let editorLoad;
   let editorReady = false;
   const syncEditors = (root, validate = false) => window.CommentailEditors?.sync(root, validate) ?? true;
@@ -356,6 +358,12 @@
     const previousMessages = new Set([...block.querySelectorAll(".commentail-comment")].map((item) => item.id));
     const previousPrivate = new Set([...block.querySelectorAll(".commentail-pending")].map((item) => item.id));
     block.setAttribute("aria-busy", "true");
+
+    // A replacement widget must read the outcomes of votes already in flight.
+    // Other discussions stay independent and a rejected vote cannot block Reply.
+    const votes = pendingReactions.get(block);
+    if (votes?.size) await Promise.allSettled(votes);
+
     const alert = block.querySelector(".commentail-network-error");
     if (alert) alert.hidden = true;
     const controls = [...block.querySelectorAll('button, input[type="submit"]')];
@@ -439,9 +447,92 @@
       controls.forEach((button, index) => { button.disabled = previouslyDisabled[index]; });
     }
   };
+  /** Replace one vote form without reissuing tickets or touching the drafts. */
+  const react = async (form, button) => {
+    if (form.getAttribute("aria-busy") === "true") return;
+    const body = new FormData(form);
+    body.append(button.name, button.value);
+    const error = form.querySelector(".commentail-reaction-error");
+    error.hidden = true;
+    form.setAttribute("aria-busy", "true");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    let message = form.dataset.failed;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST", body, mode: "same-origin", credentials: "same-origin",
+        headers: { "X-Requested-With": "XMLHttpRequest" }, signal: controller.signal,
+      });
+      if (response.status === 429) message = form.dataset.limited;
+      if (!response.ok || response.redirected) throw new Error("Reaction unavailable");
+      const html = new DOMParser().parseFromString(await response.text(), "text/html");
+      const next = html.querySelector("form.commentail-reactions");
+      if (!next || next.action !== form.action) throw new Error("Unexpected reaction form");
+      const keepFocus = document.activeElement === button;
+      form.replaceWith(next);
+      if (keepFocus) {
+        const selector = button.dataset.reaction === "like" ? '[data-reaction="like"]' : '[data-reaction="dislike"]';
+        next.querySelector(selector)?.focus({ preventScroll: true });
+      }
+    } catch (_error) {
+      error.textContent = message;
+      error.hidden = false;
+    } finally {
+      clearTimeout(timeout);
+      form.removeAttribute("aria-busy");
+    }
+  };
+  /** Enhance the native tap disclosure, including hearts in replaced vote forms. */
+  const enableApprovalTips = () => {
+    const selector = "details.commentail-heart";
+    // Escape can leave the summary focused. Only close tips opened by hover on leave.
+    const hoverTips = new WeakSet();
+    const hover = (event) => {
+      if (event.pointerType !== "mouse") return;
+      const heart = event.target.closest(selector);
+      if (!heart || heart.contains(event.relatedTarget)) return;
+      if (event.type === "pointerover") {
+        if (!heart.open) hoverTips.add(heart);
+        heart.open = true;
+      } else if (hoverTips.delete(heart)) {
+        heart.open = false;
+      }
+    };
+    document.addEventListener("pointerover", hover);
+    document.addEventListener("pointerout", hover);
+    document.addEventListener("focusin", (event) => {
+      const heart = event.target.closest(selector);
+      if (heart && event.target.matches(":focus-visible")) {
+        hoverTips.delete(heart);
+        heart.open = true;
+      }
+    });
+    document.addEventListener("focusout", (event) => {
+      const heart = event.target.closest(selector);
+      if (heart) heart.open = false;
+    });
+    document.addEventListener("pointerdown", (event) => {
+      document.querySelectorAll("details.commentail-heart[open]").forEach((heart) => {
+        if (!heart.contains(event.target)) heart.open = false;
+      });
+    });
+    // Keep the label within the viewport, including when a touch opens it.
+    document.addEventListener("toggle", (event) => {
+      const heart = event.target;
+      if (!heart.open || !heart.matches(selector)) return;
+      const label = heart.querySelector("span");
+      label.style.marginLeft = "";
+      const box = label.getBoundingClientRect();
+      const shift = Math.max(0, 8 - box.left) + Math.min(0, document.documentElement.clientWidth - 8 - box.right);
+      if (shift) label.style.marginLeft = `${shift}px`;
+      heart.toggleAttribute("data-below", heart.getBoundingClientRect().top < box.height + 8);
+    }, true);
+  };
   const start = () => {
+    enableApprovalTips();
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
+      document.querySelectorAll("details.commentail-heart[open]").forEach((heart) => { heart.open = false; });
       const menu = event.target.closest("details.commentail-menu[open]");
       if (!menu) return;
       event.preventDefault();
@@ -459,6 +550,11 @@
     });
     enhance(document);
     document.addEventListener("click", (event) => {
+      // Hover already opened the tip. Leave taps and keyboard activation native.
+      if (event.pointerType === "mouse" && event.target.closest("details.commentail-heart[open] summary")) {
+        event.preventDefault();
+        return;
+      }
       document.querySelectorAll("details.commentail-menu[open]").forEach((menu) => {
         if (!menu.contains(event.target)) menu.removeAttribute("open");
       });
@@ -526,8 +622,26 @@
       }
       update(block, destination.href, { focus: link.dataset.commentailFocus, editFocus: link.dataset.commentailEdit !== undefined, keepDraft: true, anchor: link.closest(".commentail-comment") });
     });
-    document.addEventListener("submit", (event) => {
+    document.addEventListener("submit", async (event) => {
       const form = event.target;
+      if (event.submitter?.dataset?.reaction && form.matches("form.commentail-reactions")) {
+        const block = form.closest(".commentail[data-discussion]");
+        if (!block || new URL(form.action).origin !== window.location.origin) return;
+        event.preventDefault();
+        if (block.getAttribute("aria-busy") === "true") return;
+
+        const votes = pendingReactions.get(block) || new Set();
+        pendingReactions.set(block, votes);
+        const vote = react(form, event.submitter);
+        votes.add(vote);
+        try {
+          await vote;
+        } finally {
+          votes.delete(vote);
+        }
+        return;
+      }
+
       const block = form.matches(".commentail-form, .commentail-edit-form") && form.closest(".commentail[data-discussion]");
       if (!block || new URL(form.action).origin !== window.location.origin) return;
       event.preventDefault();

@@ -33,6 +33,7 @@ from .models import (
 from .objects import _comment_url, comment_url, discussion_url
 from .policies import editorial_settings, email_enabled
 from .presentation import _destination, _present, render_text
+from .reactions import reaction_summaries
 from .reading import _next, _url, _window
 from .security import create_captcha, digest, remembered_guest
 from .services import DomainError, edit_block_reason
@@ -51,6 +52,7 @@ def block_context(request: HttpRequest, discussion: Discussion) -> dict[str, obj
     destination, host_available = _destination(discussion)
     request.META["COMMENTAIL_WIDGET_PATH"] = _comment_url(destination)
     options = editorial_settings(discussion)
+    reaction_cards: list[tuple[Comment, dict[str, object]]] = []
 
     def present(
         comment: Comment, clickable: bool, structured_target: str = ""
@@ -58,7 +60,7 @@ def block_context(request: HttpRequest, discussion: Discussion) -> dict[str, obj
         comment.discussion = discussion
         if comment.reply_to_id and comment.reply_to.discussion_id == discussion.pk:
             comment.reply_to.discussion = discussion
-        return _present(
+        card = _present(
             comment,
             request,
             clickable,
@@ -66,6 +68,9 @@ def block_context(request: HttpRequest, discussion: Discussion) -> dict[str, obj
             destination=destination,
             options=options,
         )
+        if options.reactions_enabled and comment.status == Comment.Status.PUBLISHED:
+            reaction_cards.append((comment, card))
+        return card
 
     restored, draft_error = load_draft(request, discussion)
     form_values = request.POST if request.method == "POST" else restored
@@ -223,6 +228,13 @@ def block_context(request: HttpRequest, discussion: Discussion) -> dict[str, obj
             else ""
         )
         presented.append(data)
+    if reaction_cards:
+        summaries = reaction_summaries(
+            discussion, [item for item, _ in reaction_cards], request.user, options
+        )
+        for item, card in reaction_cards:
+            card["reactions"] = summaries[item.pk]
+
     base["structured_microdata"] = structured_mode in ("both", "microdata")
     base["structured_comments"] = (
         structured_comments if structured_mode in ("both", "json_ld") else []

@@ -45,7 +45,8 @@ features or migrations beyond 0.2.0.
 
 Reverse URLs by their `commentail` names: `discussion(page_id)`, `submit(page_id)`,
 `object_discussion(discussion_id)`, `object_submit(discussion_id)`,
-`edit(identifier)`, `resend(identifier)` and `action(purpose)`. The host chooses
+`edit(identifier)`, `resend(identifier)` and `action(purpose)`. Version 1.7.0
+adds `react(identifier)` for the supplied voting form. The host chooses
 its URL prefix. Existing `#commentail-<id>` anchors remain valid. Issued protected
 links retain their original expiry, subject to security revocation and access changes.
 
@@ -72,9 +73,9 @@ minimum dependency patches or token revocation; release notes explain the impact
 
 ## Supported environments and upgrades
 
-The frozen support matrix is Python 3.12–3.14; Wagtail 7.4.3+ within 7.4 with
-Django 5.2/6.0, and Wagtail 8.0.x with Django 5.2/6.0/6.1; file SQLite and
-PostgreSQL 16. Added support may appear in a minor; planned removal requires a
+Version 1.7.0 supports Python 3.12–3.14, file SQLite and PostgreSQL 16.
+Use Wagtail 7.4.3+ within 7.4 with Django 5.2/6.0, or Wagtail 8.0.x or
+8.1.1+ within 8.1 with Django 5.2/6.0/6.1. Added support may appear in a minor. Planned removal requires a
 major. New upstream versions are not supported automatically.
 
 Direct upgrades from 0.1.0 to the first stable release and forward upgrades within

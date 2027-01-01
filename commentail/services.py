@@ -465,6 +465,7 @@ def remove(comment_id: int, *, actor: AbstractBaseUser) -> Comment:
         comment.reason = ""
         comment.status = Comment.Status.DELETED
         comment.revisions.all().delete()
+        comment.reactions.all().delete()
         comment.save()
         _event(comment, actor, "delete")
     return comment

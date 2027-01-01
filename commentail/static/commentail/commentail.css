@@ -80,6 +80,65 @@
 .commentail-markdown blockquote { margin: .8rem 0; padding-inline-start: 1rem; border-inline-start: 3px solid #7766bf; }
 .commentail-markdown ol > li::marker { content: counters(list-item, ".") ". "; }
 .commentail-content footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .65rem; font-size: .85em; }
+.commentail .commentail-reactions {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem;
+  margin: 0; padding: 0; max-width: 100%; color: inherit;
+}
+.commentail-reactions button, .commentail-total, .commentail-heart summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  padding: .4rem .55rem; min-width: 2.5rem; min-height: 2.5rem;
+  border: 0; border-radius: 2rem; background: transparent; color: inherit;
+  font: inherit; line-height: 1.25; font-variant-numeric: tabular-nums;
+}
+.commentail-reactions button, .commentail-heart summary { cursor: pointer; }
+.commentail-reactions :is(button, summary):is(:hover, :focus-visible) {
+  background: var(--commentail-color-control-hover, color-mix(in srgb, currentColor 9%, transparent));
+}
+.commentail-reactions svg {
+  flex: none; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.commentail-reactions [aria-pressed="true"] { color: var(--commentail-color-accent, currentColor); font-weight: 650; }
+.commentail-reactions [aria-pressed="true"] svg, .commentail-heart svg { fill: currentColor; }
+.commentail-heart { position: relative; }
+.commentail-heart summary { display: flex; list-style: none; color: #db3458; }
+.commentail-heart summary::-webkit-details-marker { display: none; }
+.commentail-heart > span {
+  position: absolute; z-index: 3; bottom: 100%; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(18rem, 75vw); padding: .5rem .7rem;
+  background: #383838; color: #fff; border-radius: .45rem;
+  font-size: .8125rem; line-height: 1.4; text-align: center;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
+}
+.commentail-heart[data-below] > span { top: 100%; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .commentail-reactions :is(button, summary) { transition: background-color 140ms ease-out; }
+  .commentail-reactions svg { transition: transform 160ms ease-out; }
+  .commentail-heart[open] svg { transform: scale(1.12); }
+  .commentail-reactions :is(button, summary):active svg {
+    transform: scale(.9); transition-duration: 70ms;
+  }
+  /* Fade the label itself. Some browsers skip transitions on ::details-content. */
+  .commentail-heart::details-content { content-visibility: visible; }
+  .commentail-heart > span {
+    max-height: 100vh; overflow: hidden; transition: opacity 150ms ease-out;
+  }
+  /* Collapse after fading so a hidden label cannot widen a narrow page. */
+  .commentail-heart:not([open]) > span {
+    opacity: 0; visibility: hidden; pointer-events: none; max-width: 100%; max-height: 100%;
+    transition: opacity 110ms ease-in, visibility 0s 110ms, max-width 0s 110ms, max-height 0s 110ms;
+  }
+}
+@media (max-width: 480px) {
+  .commentail .commentail-reactions { gap: 0; }
+  .commentail-reactions button, .commentail-heart summary { padding-inline: .35rem; min-width: 2.25rem; }
+  .commentail .commentail-reactions + a.commentail-control { padding-inline: .25rem; }
+}
+.commentail-reaction-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.commentail-reactions[aria-busy="true"] button { cursor: progress; opacity: .65; }
+.commentail-reaction-error { flex-basis: 100%; color: var(--commentail-color-error, currentColor); }
 .commentail-replies { padding-left: calc(var(--commentail-avatar-size, 2.5rem) + .75rem); }
 .commentail-expand { display: inline-block; margin: 0 0 1rem; }
 .commentail-pending { padding: 1rem; margin-bottom: 1rem; border: 1px dashed var(--commentail-color-border, currentColor); border-radius: var(--commentail-border-radius, .75rem); }

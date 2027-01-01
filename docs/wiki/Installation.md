@@ -2,36 +2,43 @@
 
 ## Requirements and package
 
-| Component | 1.6.0 Stable |
+| Component | 1.7.0 Stable |
 | --- | --- |
 | Python | 3.12, 3.13, 3.14 |
-| Wagtail / Django | 7.4.3+ in 7.4 / Django 5.2 or 6.0; 8.0.x / Django 5.2, 6.0 or 6.1 |
+| Wagtail / Django | 7.4.3+ in 7.4 / Django 5.2 or 6.0; 8.0.x or 8.1.1+ in 8.1 / Django 5.2, 6.0 or 6.1 |
 | Database | File SQLite or PostgreSQL 16 |
 | Frontend | Django templates; JavaScript required for optional Google/Yandex CAPTCHA |
 
-CI defines all five framework pairs on each listed Python version and both
-databases. Package bounds are `Wagtail>=7.4.3,<8.1` and `Django>=5.2,<6.2`;
-Wagtail 7.4 with Django 6.1 is not supported. Wagtail 8.1+ requires separate
-verification. The published 0.1.0 artifact retains its original bounds:
+Release 1.7.0 requires `Wagtail>=7.4.3,!=8.1.0,<8.2` and `Django>=5.2,<6.2`.
+Wagtail 7.4 with Django 6.1 is unsupported. The published 0.1.0 artifact retains its original bounds:
 `Wagtail>=7.4.3,<7.5` and `Django>=5.2,<5.3`.
 
 In a virtual environment, install the release from PyPI:
 
 ```sh
-python -m pip install commentail==1.6.0
+python -m pip install commentail==1.7.0
 ```
 
 For the PostgreSQL driver use
-`python -m pip install 'commentail[postgres]==1.6.0'`.
+`python -m pip install 'commentail[postgres]==1.7.0'`.
 Alternatively, install a downloaded wheel or extract the source archive and run
 `python -m pip install .` in its root. Your site's `DATABASES` setting still selects
 the actual database.
 For downloaded release archives, verify the supplied checksum before installation.
-See [1.6.0 changes and upgrade notes](Release-1.6.0.md) and the
+See [1.7.0 changes and upgrade notes](Release-1.7.0.md) and the
 [version-to-version changelog](Changelog.md).
 
-The Wagtail 8 CI stacks now select 8.0.1 or a newer patch within 8.0; the
-supported framework pairs and package bounds above are unchanged.
+### Using Wagtail 8.1
+
+Start with [8.1.1](https://docs.wagtail.org/en/stable/releases/8.1.1.html)
+or a later patch within 8.1. Check installed dependencies with
+`python -m pip check` and confirm that the framework pair is listed above.
+
+Back up existing data. In the host project run `python manage.py migrate` and
+`python manage.py collectstatic`. Migration `0021` adds per-Site settings and
+a vote table. [Reactions](Configuration.md#comment-reactions) start disabled.
+Reversing the migration drops the settings and votes. Restore a backup to
+recover them.
 
 ## 1. Apps, middleware and templates
 
@@ -109,6 +116,7 @@ Review the notes for your target version and every intervening release:
 
 | Target | Main upgrade considerations |
 | --- | --- |
+| [1.7.0](Release-1.7.0.md) | Apply `0021`, refresh assets, review card overrides and opt into reactions per Site. |
 | [1.6.0](Release-1.6.0.md) | Refresh assets and review form/palette overrides for automatic editor themes and placeholders. No new migrations or dependencies over 1.5.0. |
 | [1.5.0](Release-1.5.0.md) | Migration `0020` adds explicit formats and Site editor settings. Plain remains the default. Refresh assets and form/body overrides; reversing the migration discards format metadata. |
 | [1.4.0](Release-1.4.0.md) | Migration `0019` adds rule reasons. Review enabled Reject rules; matching new guest text is refused before email proof. Optional independent email configuration and a test-mail command. |

@@ -14,6 +14,19 @@ access. The same boundaries apply to recent-comment selection.
 Protect your object's own view with the same policy as its adapter. Trusted Python
 services are not an HTTP admission API; use built-in views for untrusted forms.
 
+## Reaction privacy
+
+Each vote records the account, comment and current choice. The widget exposes
+the number of likes and the viewer's own choice. A site can also show that a
+page owner or administrator liked a comment. A role can identify a person on a
+small site. Enable [approval hearts](Configuration.md#comment-reactions) only
+if those users expect their approval to be public.
+
+Voting requires an active account, CSRF-protected POST and current access to the
+discussion. Per-Site account and IP budgets use the same fingerprint ledger
+and proxy rules as submissions. Turning off voting does not erase existing
+votes. Account deletion and comment erasure remove the corresponding votes.
+
 ## Spam layers and proxies
 
 Guests use email proof, replaceable CAPTCHA, account/email + IP quotas and optional

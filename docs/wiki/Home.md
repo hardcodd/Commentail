@@ -5,8 +5,13 @@ English · [Русский](Home-ru.md)
 **Self-hosted comments for Wagtail CMS.** Add moderated discussions to Wagtail
 Pages and registered Django models using your site's accounts, templates and styles.
 
-> **1.6.0 Stable:** Wagtail 7.4.3+ / Django 5.2 or 6.0; Wagtail 8.0 / Django 5.2, 6.0 or 6.1; Python 3.12–3.14; file SQLite and PostgreSQL 16.
-> Published 0.1.0 retains Wagtail >=7.4.3,<7.5 and Django 5.2 support.
+> **1.7.0 Stable** · Python 3.12–3.14, file SQLite or PostgreSQL 16.
+> Wagtail 7.4 (from 7.4.3) supports Django 5.2 and 6.0.
+> Wagtail 8.0 and 8.1 (from 8.1.1) support Django 5.2, 6.0 and 6.1.
+
+**New in 1.7.0** · [Comment reactions](Configuration.md#comment-reactions)
+with a separate dislike switch and an optional approval heart.
+[Apply the migration and refresh static assets](Release-1.7.0.md) before enabling reactions.
 
 Protect guest comments with local form checks, attempt budgets and review signals
 for repeated text and link bursts. Google reCAPTCHA v2 and Yandex SmartCaptcha
@@ -16,12 +21,9 @@ Version 1.4.0 adds
 [independent Commentail email settings and a test-mail command](Email-configuration.md),
 plus [early guest rejection with rule reasons and CSV support](Rules-and-CSV.md).
 Patch 1.4.1 corrects the PyPI description with no runtime change.
-See the [current release notes](Release-1.6.0.md) and [1.4.0 upgrade procedure](Release-1.4.0.md).
+See the [current release notes](Release-1.7.0.md) and [1.4.0 upgrade procedure](Release-1.4.0.md).
 Upgrading from 1.3.0 or earlier also requires the
 [1.3.1 irreversible migration procedure](Release-1.3.1.md).
-
-**New in 1.6.0:** automatic light/dark editor themes and empty-field hints.
-See the [editor guide](Comment-editor.md) and [upgrade notes](Release-1.6.0.md).
 
 ## Step-by-step course
 
@@ -55,7 +57,7 @@ with practical examples. Start with a practice site or choose the topic you need
 | Understand query costs and run load checks | [Performance](Performance.md) |
 | Diagnose a problem | [Troubleshooting](Troubleshooting.md) |
 | Run the example and tests | [Example and testing](Example-and-testing.md) |
-| Read the current release scope and upgrade steps | [Release 1.6.0](Release-1.6.0.md) |
+| Read the current release scope and upgrade steps | [Release 1.7.0](Release-1.7.0.md) |
 | Understand the stable contract | [Stability](Stability.md) |
 | Compare versions | [Changelog](Changelog.md) |
 | See planned work | [Roadmap](Roadmap.md) |

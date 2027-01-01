@@ -1142,3 +1142,48 @@ msgstr "Este formato está desactivado o supera los límites del editor."
 #: commentail/services.py
 msgid "You cannot reply to your own comment."
 msgstr "No puedes responder a tu propio comentario."
+
+msgid "Reactions"
+msgstr "Reacciones"
+
+msgid "Enable reactions"
+msgstr "Activar reacciones"
+
+msgid "Allow dislikes"
+msgstr "Permitir «No me gusta»"
+
+msgid "Highlight author and administrator likes"
+msgstr "Destacar los «Me gusta» del autor y del administrador"
+
+msgid "Signed-in readers can rate other people’s comments. Turning reactions off hides existing votes."
+msgstr "Quienes hayan iniciado sesión pueden valorar los comentarios de otras personas. Al desactivar las reacciones se ocultan los votos existentes."
+
+msgid "Show a dislike button without a public count when reactions are enabled."
+msgstr "Mostrar el botón «No me gusta» sin contador público cuando las reacciones estén activadas."
+
+msgid "Show a heart when the page owner or a site administrator likes a comment."
+msgstr "Mostrar un corazón si al propietario de la página o a un administrador del sitio le gusta un comentario."
+
+msgid "Liked by the author"
+msgstr "Le gusta al autor"
+
+msgid "Liked by an administrator"
+msgstr "Le gusta a un administrador"
+
+msgid "Like"
+msgstr "Me gusta"
+
+msgid "Likes"
+msgstr "Me gusta"
+
+msgid "Dislike"
+msgstr "No me gusta"
+
+msgid "Could not update your reaction. Please try again."
+msgstr "No se pudo actualizar tu reacción. Inténtalo de nuevo."
+
+msgid "Too many reactions. Please try again later."
+msgstr "Demasiadas reacciones. Inténtalo más tarde."
+
+msgid "Invalid reaction."
+msgstr "Reacción no válida."

@@ -17,6 +17,9 @@ modes and formatting switches. See [Comment editor](Comment-editor.md)
 | Rejection emails | Off | Yes |
 | Send emails | On | No, Site only |
 | Highlight staff names | On | No, Site only |
+| Enable reactions (1.7.0) | Off | No, Site only |
+| Allow dislikes | On when reactions are enabled | No, Site only |
+| Highlight author and administrator likes | Off | No, Site only |
 
 The Page editor groups Comments controls by discussion behavior, content and
 notifications. Page settings still save with the standard Page action and apply
@@ -35,6 +38,37 @@ Guest confirmation/editing-link emails and reply notifications are separate.
 
 Moderation remains available in closed modes. Hiding defers eligible mail and does
 not erase data. Target access still governs visibility; each Site has its own discussion.
+
+## Comment reactions
+
+Version 1.7.0 adds three switches under **Comments → Site settings
+→ Reactions**. Apply migration `0021` and refresh static assets first. Existing
+sites keep their current appearance until you enable reactions.
+
+Signed-in readers can like or dislike a published comment or reply in an open
+discussion that allows account comments. Each account gets one vote per comment.
+Press the selected button to remove the vote or the other button to change it.
+The same authorship check as for replies prevents self-votes. Guests, the comment
+author and readers of closed discussions can see the like count. Dislike totals
+and voter lists are private. Hidden discussions and placeholders show no reactions.
+
+Turn off **Allow dislikes** for a like-only site. Existing dislikes stay hidden
+until re-enabled, unless the voter replaces one with a like. Turning off all
+reactions hides them and preserves votes. Both switches also apply to direct
+requests. Deleting a comment permanently removes its votes. Deleting an account
+removes the votes it cast, and inactive accounts do not count.
+
+With **Highlight author and administrator likes**, a heart marks a like from
+the current Wagtail Page owner or a site administrator. Hover over the heart,
+focus it with the keyboard or tap it to see the role. The tooltip leaves the
+comment thread in place. Without JavaScript, select the heart to toggle the
+label. Page ownership takes precedence if both apply. Administrators
+are superusers or users with Wagtail admin access and the Commentail settings
+grant for this Site. Registered objects have no Page owner, so only administrator
+likes qualify. This setting is independent of staff name highlighting.
+
+Sites overriding `commentail/comment.html` can add the
+[reaction controls](Template-contract.md#comment-reactions) before Reply.
 
 ## Staff name highlighting
 
@@ -113,6 +147,8 @@ See the complete [email configuration reference](Email-configuration.md)
 | `FORM_TICKET_SECONDS` | `3600` | Private form/recovery ticket lifetime; also the local binding lifetime for bundled Google/Yandex widgets. |
 | `FORM_IP_LIMIT_PER_MINUTE` | `120` | New form/recovery tickets per IP/Site/minute, including registered users and navigation. |
 | `FORM_IP_LIMIT_PER_HOUR` | `1200` | New form/recovery tickets per IP/Site/hour. Existing valid forms remain usable. |
+| `REACTION_LIMIT_PER_MINUTE` | `30` | Reaction requests per account and Site per minute, including changes and removals. |
+| `REACTION_IP_LIMIT_PER_HOUR` | `1200` | Reaction requests per IP and Site per hour, independent of comment submission limits. |
 | `EDIT_WINDOW_SECONDS` | `900` | Edit window from publication; accepted replies lock earlier. |
 | `EMAIL_CONFIRM_SECONDS` | `86400` | Confirmation deadline from initial acceptance. |
 | `GUEST_GRANT_SECONDS` | `2592000` | Browser proof lifetime from confirmation; never sliding. |

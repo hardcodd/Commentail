@@ -37,6 +37,8 @@
 - [Release 1.3.0](Release-1.3.0.md)
 - [Security update 1.3.1](Release-1.3.1.md)
 - [Translated Site roots 1.3.2](Release-1.3.2.md)
+- [Release 1.7.0](Release-1.7.0.md)
+- [Выпуск 1.7.0](Release-1.7.0-ru.md)
 - [Release 1.6.0](Release-1.6.0.md)
 - [Выпуск 1.6.0](Release-1.6.0-ru.md)
 - [Release 1.5.0](Release-1.5.0.md)

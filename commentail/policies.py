@@ -24,6 +24,9 @@ class EditorialSettings:
     guest_editor: str = "plain"
     registered_editor: str = "plain"
     editor_features: tuple[str, ...] = ()
+    reactions_enabled: bool = False
+    dislikes_enabled: bool = True
+    highlight_approval: bool = False
 
 
 def editorial_settings(discussion: Discussion) -> EditorialSettings:
@@ -50,6 +53,9 @@ def editorial_settings(discussion: Discussion) -> EditorialSettings:
         guest_editor=defaults.guest_editor,
         registered_editor=defaults.registered_editor,
         editor_features=tuple(defaults.editor_features),
+        reactions_enabled=defaults.reactions_enabled,
+        dislikes_enabled=defaults.dislikes_enabled,
+        highlight_approval=defaults.highlight_approval,
     )
 
 

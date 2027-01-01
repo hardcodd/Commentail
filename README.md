@@ -6,14 +6,11 @@
 
 Moderated discussions, verified guests and inline replies — styled by your site.
 
-**Version 1.6.0** · [Release notes](docs/releases/1.6.0.md) · [PyPI](https://pypi.org/project/commentail/)
+**Version 1.7.0** · [Changes and upgrade notes](https://github.com/hardcodd/Commentail/blob/main/docs/releases/1.7.0.md) · [PyPI](https://pypi.org/project/commentail/1.7.0/)
 
-**New in 1.6.0:** the editor follows light and dark site surfaces, including live
-switches without losing a draft. Empty fields show an inline placeholder;
-seven CSS palette variables let you customize the editor and its dialogs.
-See the [editor guide](docs/wiki/Comment-editor.md) and
-[changes and upgrade notes](docs/releases/1.6.0.md).
-Install [1.6.0 from PyPI](https://pypi.org/project/commentail/1.6.0/).
+**New in 1.7.0** · Readers can react to comments and replies. Each site can
+disable dislikes and show a heart for likes from the page owner or an administrator.
+Wagtail 8.1 is supported starting with 8.1.1.
 
 [![Tests and distributions](https://github.com/hardcodd/Commentail/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/hardcodd/Commentail/actions/workflows/tests.yml)
 [![Django Packages · Commentail](https://img.shields.io/badge/Django%20Packages-Commentail-0C4B33.svg)](https://djangopackages.org/packages/p/commentail/)
@@ -26,7 +23,7 @@ English · [Русский](README.ru.md)
 
 </div>
 
-Commentail is a Django comments library for **Wagtail 7.4 LTS and 8.0**. Add a
+Commentail is a Django comments library for **Wagtail**. Add a
 Django template tag to an article, moderate discussions inside Wagtail, and keep
 content, accounts and email delivery in your own application.
 
@@ -115,23 +112,35 @@ permissions are configured per Site.
 
 </details>
 
+## Comment reactions
+
+Signed-in readers can like or dislike another person's comment. Press the
+same button again to remove a vote or the opposite button to change it.
+Only likes have a public count.
+
+After migration `0021`, open **Comments → Site settings → Reactions**.
+Reactions start disabled. Each site can turn off dislikes and show a heart
+for likes from the page owner or a site administrator. Turning reactions
+off hides existing votes while preserving them for later use.
+[Settings and permissions](https://github.com/hardcodd/Commentail/wiki/Configuration#comment-reactions)
+
 ## Compatibility
 
 | Component | Version / requirement |
 | --- | --- |
 | Python | 3.12–3.14 |
-| Wagtail / Django | 7.4.3+ in 7.4 / Django 5.2 or 6.0; 8.0.x / Django 5.2, 6.0 or 6.1 |
+| Wagtail 7.4.3+ within 7.4 | Django 5.2 or 6.0 |
+| Wagtail 8.0.x | Django 5.2, 6.0 or 6.1 |
+| Wagtail 8.1.1+ within 8.1 | Django 5.2, 6.0 or 6.1 |
 | Database | File SQLite or PostgreSQL 16 |
 | UI and email languages | English, Russian, German, French, Spanish and Brazilian Portuguese |
 | Frontend | Django templates, optional progressive JavaScript |
 | License | [MIT](https://github.com/hardcodd/Commentail/blob/main/LICENSE) |
 
-CI defines all five framework pairs on Python 3.12, 3.13 and 3.14 with both databases (30 combinations).
-Package bounds are `Wagtail>=7.4.3,<8.1` and `Django>=5.2,<6.2`; only the pairs
-listed above are supported. Wagtail 7.4 with Django 6.1 is outside this matrix.
-Wagtail 8.1 and later require separate verification before support is declared.
-
-The Wagtail 8 CI stacks select 8.0.1 or a newer patch within 8.0.
+Commentail 1.7.0 requires `Wagtail>=7.4.3,!=8.1.0,<8.2` and `Django>=5.2,<6.2`.
+Use one of the pairs above. Wagtail 7.4 with Django 6.1 is outside this matrix.
+Before enabling reactions, run `python manage.py migrate` and
+`python manage.py collectstatic --noinput` in your project.
 
 Guest comments require configured Django email delivery and scheduled background
 processing. Use SMTP or another Django `EMAIL_BACKEND`, and schedule the command
@@ -164,11 +173,11 @@ The guides are in English; this README is also [available in Russian](README.ru.
 In your existing Wagtail site's virtual environment, install the release from PyPI:
 
 ```sh
-python -m pip install commentail==1.6.0
+python -m pip install commentail==1.7.0
 ```
 
 For the optional PostgreSQL driver, use
-`python -m pip install 'commentail[postgres]==1.6.0'`.
+`python -m pip install 'commentail[postgres]==1.7.0'`.
 For an existing installation, follow
 the [upgrade guide](docs/wiki/Installation.md#upgrading-and-restoring) for your target version.
 
@@ -289,12 +298,12 @@ for version-specific changes.
 The source distribution includes the runnable Wagtail example, tests and
 guides; the wheel includes the runtime, translations, templates and static assets.
 
-The CI workflow defines 30 framework/Python/database combinations, JavaScript, lint, migration drift,
+The CI workflow defines 48 framework/Python/database combinations, JavaScript, lint, migration drift,
 translations and source/wheel installation. Local checks and hosted CI are separate;
 inspect the workflow for the revision you use. Browser/accessibility coverage and
 its limits are documented in [Example and testing](docs/wiki/Example-and-testing.md#acceptance-boundaries).
 
-There is no separate REST API, uploads, likes, reports or live
+There is no separate REST API, uploads, reports or live
 updates. Mail retries can duplicate delivery after an uncertain backend result.
 Host-specific themes, access rules and email delivery need their own acceptance checks.
 

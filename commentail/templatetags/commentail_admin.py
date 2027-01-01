@@ -37,6 +37,10 @@ def commentail_form_groups(form: BaseForm) -> list[tuple[str, list[BoundField]]]
         layout = [
             (_("Discussion settings"), ("mode", "moderation", "access", "max_length")),
             (_("Appearance"), ("highlight_staff", "clickable_links")),
+            (
+                _("Reactions"),
+                ("reactions_enabled", "dislikes_enabled", "highlight_approval"),
+            ),
             (_("Comment editor"), ("guest_editor", "registered_editor", "editor_features")),
             (
                 _("Email delivery"),
@@ -54,4 +58,5 @@ def commentail_form_groups(form: BaseForm) -> list[tuple[str, list[BoundField]]]
     return [
         (title, [form[name] for name in names if name in form.fields])
         for title, names in layout
+        if any(name in form.fields for name in names)
     ]

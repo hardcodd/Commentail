@@ -61,6 +61,9 @@ class SiteSettingsForm(forms.ModelForm):
         fields = (
             "email_enabled",
             "highlight_staff",
+            "reactions_enabled",
+            "dislikes_enabled",
+            "highlight_approval",
             *EDITORIAL_FIELDS,
             "guest_editor",
             "registered_editor",
@@ -69,6 +72,9 @@ class SiteSettingsForm(forms.ModelForm):
         labels: ClassVar[dict[str, object]] = {
             "email_enabled": _("Send emails"),
             "highlight_staff": _("Highlight staff names"),
+            "reactions_enabled": _("Enable reactions"),
+            "dislikes_enabled": _("Allow dislikes"),
+            "highlight_approval": _("Highlight author and administrator likes"),
             **EDITORIAL_LABELS,
         }
 
@@ -93,6 +99,15 @@ class SiteSettingsForm(forms.ModelForm):
         )
         self.fields["highlight_staff"].help_text = _(
             "Adds a colored background to staff names and a golden crown for super administrators."
+        )
+        self.fields["reactions_enabled"].help_text = _(
+            "Signed-in readers can rate other people’s comments. Turning reactions off hides existing votes."
+        )
+        self.fields["dislikes_enabled"].help_text = _(
+            "Show a dislike button without a public count when reactions are enabled."
+        )
+        self.fields["highlight_approval"].help_text = _(
+            "Show a heart when the page owner or a site administrator likes a comment."
         )
 
     def clean_max_length(self) -> int:

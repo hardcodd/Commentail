@@ -1142,3 +1142,48 @@ msgstr "Diese Formatierung ist deaktiviert oder überschreitet die Grenzen des E
 #: commentail/services.py
 msgid "You cannot reply to your own comment."
 msgstr "Du kannst nicht auf deinen eigenen Kommentar antworten."
+
+msgid "Reactions"
+msgstr "Reaktionen"
+
+msgid "Enable reactions"
+msgstr "Reaktionen aktivieren"
+
+msgid "Allow dislikes"
+msgstr "„Gefällt mir nicht“ erlauben"
+
+msgid "Highlight author and administrator likes"
+msgstr "Likes von Autoren und Administratoren hervorheben"
+
+msgid "Signed-in readers can rate other people’s comments. Turning reactions off hides existing votes."
+msgstr "Angemeldete Leser können Kommentare anderer bewerten. Beim Deaktivieren werden bisherige Stimmen ausgeblendet."
+
+msgid "Show a dislike button without a public count when reactions are enabled."
+msgstr "Bei aktivierten Reaktionen die Schaltfläche „Gefällt mir nicht“ ohne öffentlichen Zähler anzeigen."
+
+msgid "Show a heart when the page owner or a site administrator likes a comment."
+msgstr "Ein Herz anzeigen, wenn dem Seiteninhaber oder einem Website-Administrator ein Kommentar gefällt."
+
+msgid "Liked by the author"
+msgstr "Gefällt dem Autor"
+
+msgid "Liked by an administrator"
+msgstr "Gefällt einem Administrator"
+
+msgid "Like"
+msgstr "Gefällt mir"
+
+msgid "Likes"
+msgstr "Likes"
+
+msgid "Dislike"
+msgstr "Gefällt mir nicht"
+
+msgid "Could not update your reaction. Please try again."
+msgstr "Die Reaktion konnte nicht aktualisiert werden. Bitte erneut versuchen."
+
+msgid "Too many reactions. Please try again later."
+msgstr "Zu viele Reaktionen. Bitte später erneut versuchen."
+
+msgid "Invalid reaction."
+msgstr "Ungültige Reaktion."

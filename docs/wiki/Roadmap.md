@@ -3,6 +3,12 @@
 This page records planned directions. A target release or delivery date is only
 listed once agreed. Planned work is not part of the published package.
 
+## Released in 1.7.0
+
+Sites can enable [comment reactions](Configuration.md#comment-reactions),
+turn off dislikes and mark likes by the page owner or administrator.
+See the [upgrade notes](Release-1.7.0.md) for the new migration and Wagtail 8.1 support.
+
 ## Released in 1.3.0
 
 Version 1.3.0 adds guest form checks, attempt budgets, optional Google/Yandex
